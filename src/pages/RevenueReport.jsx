@@ -1,16 +1,20 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   Activity,
   ArrowUpRight,
+  Calculator,
   CalendarDays,
   CreditCard,
   DollarSign,
   Landmark,
   Moon,
+  Plus,
+  ReceiptText,
   Search,
   Sun,
   TrendingUp,
+  Trash2,
   Users,
 } from 'lucide-react'
 import { useApp } from '../context/useApp'
@@ -30,6 +34,21 @@ const FILTERS = [
   { value: 'partial', label: 'Đã cọc' },
   { value: 'unpaid', label: 'Chưa thanh toán' },
 ]
+
+const DEFAULT_EXPENSES = [
+  { id: 'e1', name: 'Tiền điện chiếu sáng', amount: 1800000, date: '2026-06-12' },
+  { id: 'e2', name: 'Bảo trì mặt sân', amount: 2500000, date: '2026-06-10' },
+  { id: 'e3', name: 'Lương nhân viên ca tối', amount: 3200000, date: '2026-06-01' },
+]
+
+const getMonthKey = (date) => date.slice(0, 7)
+const getYearKey = (date) => date.slice(0, 4)
+
+const matchesPeriod = (date, mode, selectedMonth, selectedYear) => {
+  if (mode === 'month') return getMonthKey(date) === selectedMonth
+  if (mode === 'year') return getYearKey(date) === selectedYear
+  return true
+}
 
 const shortCurrency = (value) => {
   if (value >= 1000000) return `${(value / 1000000).toFixed(value % 1000000 === 0 ? 0 : 1)}tr`
@@ -129,11 +148,54 @@ function BarChart({ data }) {
 export default function RevenueReport() {
   const { bookings, fields, isDarkMode, toggleDarkMode } = useApp()
   const [statusFilter, setStatusFilter] = useState('all')
+  const [periodMode, setPeriodMode] = useState('all')
+  const [selectedMonth, setSelectedMonth] = useState('2026-06')
+  const [selectedYear, setSelectedYear] = useState('2026')
+  const [expenses, setExpenses] = useState(DEFAULT_EXPENSES)
+  const [expenseName, setExpenseName] = useState('')
+  const [expenseAmount, setExpenseAmount] = useState('')
+  const [expenseDate, setExpenseDate] = useState('2026-06-12')
+
+  const periodOptions = useMemo(() => {
+    const dates = [
+      ...bookings.map(booking => booking.date),
+      ...expenses.map(expense => expense.date),
+    ]
+    return {
+      months: Array.from(new Set(dates.map(getMonthKey))).sort().reverse(),
+      years: Array.from(new Set(dates.map(getYearKey))).sort().reverse(),
+    }
+  }, [bookings, expenses])
 
   const filteredBookings = useMemo(() => {
-    if (statusFilter === 'all') return bookings
-    return bookings.filter(booking => booking.paymentStatus === statusFilter)
-  }, [bookings, statusFilter])
+    return bookings.filter((booking) => {
+      const matchesStatus = statusFilter === 'all' || booking.paymentStatus === statusFilter
+      return matchesStatus && matchesPeriod(booking.date, periodMode, selectedMonth, selectedYear)
+    })
+  }, [bookings, periodMode, selectedMonth, selectedYear, statusFilter])
+
+  const filteredExpenses = useMemo(() => {
+    return expenses.filter(expense => matchesPeriod(expense.date, periodMode, selectedMonth, selectedYear))
+  }, [expenses, periodMode, selectedMonth, selectedYear])
+
+  const handleAddExpense = (event) => {
+    event.preventDefault()
+    const trimmedName = expenseName.trim()
+    const amount = Number(expenseAmount)
+    if (!trimmedName || !amount || amount <= 0) return
+
+    setExpenses((current) => [
+      {
+        id: `expense_${Date.now()}`,
+        name: trimmedName,
+        amount,
+        date: expenseDate,
+      },
+      ...current,
+    ])
+    setExpenseName('')
+    setExpenseAmount('')
+  }
 
   const report = useMemo(() => {
     const dateMap = new Map()
@@ -178,11 +240,17 @@ export default function RevenueReport() {
     }).sort((a, b) => b.revenue - a.revenue)
 
     const occupancyBase = Math.max(fields.length * TOTAL_SLOTS * Math.max(uniqueDates.size, 1), 1)
+    const totalExpense = filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0)
+    const profit = totalRevenue - totalExpense
+    const profitMargin = totalRevenue > 0 ? Math.round((profit / totalRevenue) * 100) : 0
 
     return {
       totalRevenue,
       collectedRevenue,
       receivableRevenue,
+      totalExpense,
+      profit,
+      profitMargin,
       bookingCount: filteredBookings.length,
       averageOrder: filteredBookings.length ? Math.round(totalRevenue / filteredBookings.length) : 0,
       occupancyRate: Math.round((bookedSlots / occupancyBase) * 100),
@@ -190,7 +258,7 @@ export default function RevenueReport() {
       fieldRevenue,
       topField: fieldRevenue[0],
     }
-  }, [filteredBookings, fields])
+  }, [filteredBookings, filteredExpenses, fields])
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col md:flex-row font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-300">
@@ -288,11 +356,172 @@ export default function RevenueReport() {
             </div>
           </div>
 
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Kỳ báo cáo</label>
+                <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                  {[
+                    { value: 'month', label: 'Tháng' },
+                    { value: 'year', label: 'Năm' },
+                    { value: 'all', label: 'Tất cả' },
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setPeriodMode(option.value)}
+                      className={`flex-1 px-3 py-2 rounded-md text-sm font-semibold transition-all ${
+                        periodMode === option.value
+                          ? 'bg-white dark:bg-slate-950 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Chọn tháng</label>
+                <select
+                  value={selectedMonth}
+                  onChange={(event) => setSelectedMonth(event.target.value)}
+                  disabled={periodMode !== 'month'}
+                  className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-sm disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  {periodOptions.months.map((month) => (
+                    <option key={month} value={month}>{month}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Chọn năm</label>
+                <select
+                  value={selectedYear}
+                  onChange={(event) => setSelectedYear(event.target.value)}
+                  disabled={periodMode !== 'year'}
+                  className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-sm disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  {periodOptions.years.map((year) => (
+                    <option key={year} value={year}>{year}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Lãi / lỗ kỳ này</p>
+                <p className={`text-2xl font-bold ${report.profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{formatVND(report.profit)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Biên lợi nhuận {report.profitMargin}%</p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <StatCard label="Tổng doanh thu" value={formatVND(report.totalRevenue)} note={`${report.bookingCount} đơn trong bộ lọc`} icon={TrendingUp} />
+            <StatCard label="Tổng chi phí" value={formatVND(report.totalExpense)} note={`${filteredExpenses.length} khoản chi`} icon={ReceiptText} tone="rose" />
             <StatCard label="Đã thu" value={formatVND(report.collectedRevenue)} note="Gồm đơn đã trả và tiền cọc" icon={DollarSign} tone="blue" />
-            <StatCard label="Còn phải thu" value={formatVND(report.receivableRevenue)} note="Các đơn chưa thanh toán đủ" icon={CreditCard} tone="amber" />
-            <StatCard label="Tỷ lệ lấp đầy" value={`${report.occupancyRate}%`} note={`Đơn trung bình ${formatVND(report.averageOrder)}`} icon={CalendarDays} tone="rose" />
+            <StatCard label="Tỷ lệ lấp đầy" value={`${report.occupancyRate}%`} note={`Đơn trung bình ${formatVND(report.averageOrder)}`} icon={CalendarDays} tone="amber" />
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <section className="xl:col-span-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm">
+              <div className="mb-4">
+                <h2 className="font-bold text-slate-900 dark:text-white">Nhập chi phí</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Ghi nhận phí vận hành để tính báo cáo lời/lỗ.</p>
+              </div>
+              <form onSubmit={handleAddExpense} className="space-y-3">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tên phí</label>
+                  <input
+                    type="text"
+                    value={expenseName}
+                    onChange={(event) => setExpenseName(event.target.value)}
+                    placeholder="VD: Tiền điện, bảo trì..."
+                    className="w-full px-4 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Số tiền</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={expenseAmount}
+                      onChange={(event) => setExpenseAmount(event.target.value)}
+                      placeholder="0"
+                      className="w-full px-4 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ngày ghi nhận</label>
+                    <input
+                      type="date"
+                      value={expenseDate}
+                      onChange={(event) => setExpenseDate(event.target.value)}
+                      className="w-full px-4 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-lg shadow-emerald-500/25 transition-all inline-flex items-center justify-center gap-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  Thêm chi phí
+                </button>
+              </form>
+            </section>
+
+            <section className="xl:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <div>
+                  <h2 className="font-bold text-slate-900 dark:text-white">Báo cáo lời/lỗ</h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Tổng hợp theo kỳ đang chọn.</p>
+                </div>
+                <Calculator className="w-5 h-5 text-emerald-500" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Doanh thu</p>
+                  <p className="text-xl font-bold text-slate-900 dark:text-white">{formatVND(report.totalRevenue)}</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Chi phí</p>
+                  <p className="text-xl font-bold text-red-600 dark:text-red-400">{formatVND(report.totalExpense)}</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kết quả</p>
+                  <p className={`text-xl font-bold ${report.profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{formatVND(report.profit)}</p>
+                </div>
+              </div>
+              <div className="mt-5 space-y-3">
+                {filteredExpenses.length > 0 ? filteredExpenses.map((expense) => (
+                  <div key={expense.id} className="flex items-center justify-between gap-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">{expense.name}</p>
+                      <p className="text-xs text-slate-500">{expense.date}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold text-red-600 dark:text-red-400">{formatVND(expense.amount)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setExpenses((current) => current.filter(item => item.id !== expense.id))}
+                        className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                        title="Xóa chi phí"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )) : (
+                  <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-sm text-slate-500">
+                    Chưa có chi phí trong kỳ báo cáo này.
+                  </div>
+                )}
+              </div>
+            </section>
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

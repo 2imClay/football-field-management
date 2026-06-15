@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   Activity,
@@ -26,6 +26,8 @@ const NAV_ITEMS = [
   { to: '/customers', icon: Users, label: 'Quản Lý Khách Hàng' },
 ]
 
+const RANK_OPTIONS = ['VIP', 'Thân thiết', 'Mới']
+
 function StatCard({ label, value, note, icon: Icon }) {
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex items-center justify-between hover:shadow-md transition-shadow">
@@ -41,10 +43,20 @@ function StatCard({ label, value, note, icon: Icon }) {
   )
 }
 
-const getCustomerRank = (bookingCount, totalSpent) => {
-  if (bookingCount >= 4 || totalSpent >= 2000000) return { label: 'VIP', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' }
-  if (bookingCount >= 2) return { label: 'Thân thiết', className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' }
+const getRankMeta = (label) => {
+  if (label === 'VIP') {
+    return { label, className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' }
+  }
+  if (label === 'Thân thiết') {
+    return { label, className: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20' }
+  }
   return { label: 'Mới', className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' }
+}
+
+const getCustomerRank = (bookingCount, totalSpent) => {
+  if (bookingCount >= 4 || totalSpent >= 2000000) return getRankMeta('VIP')
+  if (bookingCount >= 2) return getRankMeta('Thân thiết')
+  return getRankMeta('Mới')
 }
 
 export default function CustomerManagement() {
@@ -52,6 +64,7 @@ export default function CustomerManagement() {
   const [searchTerm, setSearchTerm] = useState('')
   const [rankFilter, setRankFilter] = useState('all')
   const [selectedPhone, setSelectedPhone] = useState(null)
+  const [rankOverrides, setRankOverrides] = useState({})
 
   const customers = useMemo(() => {
     const customerMap = new Map()
@@ -88,10 +101,13 @@ export default function CustomerManagement() {
       .map((customer) => ({
         ...customer,
         bookingCount: customer.bookings.length,
-        rank: getCustomerRank(customer.bookings.length, customer.totalSpent),
+        rank: rankOverrides[customer.phone]
+          ? getRankMeta(rankOverrides[customer.phone])
+          : getCustomerRank(customer.bookings.length, customer.totalSpent),
+        autoRank: getCustomerRank(customer.bookings.length, customer.totalSpent),
       }))
       .sort((a, b) => b.totalSpent - a.totalSpent)
-  }, [bookings])
+  }, [bookings, rankOverrides])
 
   const filteredCustomers = useMemo(() => {
     const keyword = searchTerm.trim().toLowerCase()
@@ -201,7 +217,7 @@ export default function CustomerManagement() {
               <p className="text-slate-600 dark:text-slate-400">Theo dõi hồ sơ khách, lịch sử đặt sân và giá trị khách hàng từ dữ liệu booking.</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {['all', 'VIP', 'Thân thiết', 'Mới'].map((rank) => (
+              {['all', ...RANK_OPTIONS].map((rank) => (
                 <button
                   key={rank}
                   onClick={() => setRankFilter(rank)}
@@ -308,6 +324,42 @@ export default function CustomerManagement() {
                       <p className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><Phone className="w-4 h-4 text-emerald-500" />{selectedCustomer.phone}</p>
                       <p className="flex items-center gap-2 text-slate-600 dark:text-slate-300"><Mail className="w-4 h-4 text-emerald-500" />Chưa có email</p>
                       <p className="font-bold text-emerald-600 dark:text-emerald-400">{formatVND(selectedCustomer.totalSpent)}</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                      <div>
+                        <h3 className="font-semibold text-slate-900 dark:text-white">Phân hạng khách hàng</h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Tự động: {selectedCustomer.autoRank.label}. Có thể chỉnh tay để chăm sóc khách tốt hơn.</p>
+                      </div>
+                      <select
+                        value={selectedCustomer.rank.label}
+                        onChange={(event) => {
+                          const nextRank = event.target.value
+                          setRankOverrides((current) => ({
+                            ...current,
+                            [selectedCustomer.phone]: nextRank,
+                          }))
+                        }}
+                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      >
+                        {RANK_OPTIONS.map((rank) => (
+                          <option key={rank} value={rank}>{rank}</option>
+                        ))}
+                      </select>
+                      {rankOverrides[selectedCustomer.phone] && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRankOverrides((current) => {
+                              const next = { ...current }
+                              delete next[selectedCustomer.phone]
+                              return next
+                            })
+                          }}
+                          className="text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors"
+                        >
+                          Dùng lại phân hạng tự động
+                        </button>
+                      )}
                     </div>
                     <div>
                       <h3 className="font-semibold text-slate-900 dark:text-white mb-3">Lịch sử gần đây</h3>

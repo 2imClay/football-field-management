@@ -213,11 +213,16 @@ Da lam:
 - Them bieu do duong SVG cho xu huong doanh thu theo ngay.
 - Them bieu do thanh cho doanh thu theo san.
 - Them bang chi tiet doanh thu de doi soat tung booking.
+- Them bo chon ky bao cao theo thang, nam, tat ca thoi gian.
+- Them form nhap chi phi gom ten phi, so tien va ngay ghi nhan.
+- Them danh sach chi phi trong ky va nut xoa chi phi nhap sai.
+- Them bao cao loi/lo theo ky dang chon: doanh thu, chi phi, ket qua, bien loi nhuan.
 
 Ghi chu ky thuat:
 
 - Chua cai them thu vien chart, bieu do duoc ve bang SVG/CSS noi bo de giu project nhe.
 - Sau nay khi co Backend, trang nay co the lay data tu API booking/payment/report thay vi doc truc tiep tu context.
+- Chi phi hien dang luu local state tren trang; khi co Backend nen tach thanh expense API rieng.
 
 ### Quan Ly Khach Hang (`/customers`)
 
@@ -232,11 +237,14 @@ Da lam:
 - Them 4 the thong ke: tong khach hang, tong gia tri, khach VIP, ty le quay lai.
 - Them bang danh sach khach hang sap xep theo tong chi tieu.
 - Them panel chi tiet khach hang gom thong tin lien he, tong dat, so don da tra du, tong chi tieu va lich su dat gan day.
+- Them chuc nang chinh tay phan hang khach hang trong panel chi tiet.
+- Them tuy chon quay lai phan hang tu dong theo booking/tong chi tieu.
 
 Ghi chu ky thuat:
 
 - Chua co entity customer rieng, UI hien tai suy ra customer tu booking.
 - Khi co Backend, nen tao endpoint customer rieng de bo sung email, ghi chu, lich su va nhom khach hang.
+- Phan hang chinh tay hien dang luu local state tren trang; khi co Backend nen luu vao customer profile.
 
 ## 10. Verification plan
 
