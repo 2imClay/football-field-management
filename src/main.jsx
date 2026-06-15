@@ -8,6 +8,7 @@ import { AppProvider } from './context/AppContext.jsx';
 import PaymentManagement from './pages/PaymentManagement.jsx';
 import RevenueReport from './pages/RevenueReport.jsx';
 import CustomerManagement from './pages/CustomerManagement.jsx';
+import AuthPage from './pages/AuthPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -29,6 +30,30 @@ const router = createBrowserRouter([
   {
     path: "/customers",
     element: <CustomerManagement />,
+  },
+  {
+    path: "/login",
+    element: <AuthPage />,
+  },
+  {
+    path: "/dang-nhap",
+    element: <AuthPage />,
+  },
+  {
+    path: "/register",
+    element: <AuthPage />,
+  },
+  {
+    path: "/dang-ky",
+    element: <AuthPage />,
+  },
+  {
+    path: "/forgot-password",
+    element: <AuthPage />,
+  },
+  {
+    path: "/quen-mat-khau",
+    element: <AuthPage />,
   },
 ]);
 
