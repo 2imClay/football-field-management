@@ -14,7 +14,9 @@ import {
   Landmark,
   TrendingUp,
   Users,
+  UserCog,
 } from 'lucide-react'
+import UserMenu from '../components/UserMenu'
 import { useApp } from '../context/useApp'
 import { formatVND, getSlotRangeStr } from '../context/appUtils'
 
@@ -30,7 +32,17 @@ const NAV_ITEMS = [
   { to: '/payment-management', icon: CreditCard, label: 'Quản Lý Thanh Toán' },
   { to: '/revenue', icon: TrendingUp, label: 'Báo Cáo Doanh Thu' },
   { to: '/customers', icon: Users, label: 'Quản Lý Khách Hàng' },
+  { to: '/account-management', icon: UserCog, label: 'Quản Lý Tài Khoản' },
 ]
+
+const getDateInputValue = (offsetDays = 0) => {
+  const date = new Date()
+  date.setDate(date.getDate() + offsetDays)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 export default function PaymentManagement() {
   const { bookings, fields, updatePaymentStatus, isDarkMode, toggleDarkMode } = useApp()
@@ -39,6 +51,8 @@ export default function PaymentManagement() {
   const [filterDate, setFilterDate] = useState('')
   const [filterField, setFilterField] = useState('all')
   const [sortTime, setSortTime] = useState('asc')
+  const todayDate = getDateInputValue()
+  const yesterdayDate = getDateInputValue(-1)
 
   // Filtered bookings
   const filteredBookings = useMemo(() => {
@@ -176,16 +190,7 @@ export default function PaymentManagement() {
               {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-indigo-600" />}
             </button>
 
-            {/* Profile */}
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-sm shadow">
-                AD
-              </div>
-              <div className="hidden lg:block text-left">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-none">Quản trị viên</p>
-                <span className="text-xs text-slate-400">Sân bóng Cầu Giấy</span>
-              </div>
-            </div>
+            <UserMenu />
           </div>
         </header>
 
@@ -280,7 +285,7 @@ export default function PaymentManagement() {
                   </div>
                 </div>
 
-                <div className="sm:w-48">
+                <div className="sm:w-64">
                   <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Lọc theo ngày</label>
                   <input
                     type="date"
@@ -288,6 +293,25 @@ export default function PaymentManagement() {
                     onChange={(e) => setFilterDate(e.target.value)}
                     className="w-full px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
                   />
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {[
+                      { label: 'Hôm nay', value: todayDate },
+                      { label: 'Hôm qua', value: yesterdayDate },
+                    ].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setFilterDate(option.value)}
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                          filterDate === option.value
+                            ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 

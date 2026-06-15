@@ -18,7 +18,9 @@ import {
   Activity,
   CreditCard,
   TrendingUp,
+  UserCog,
 } from 'lucide-react'
+import UserMenu from '../components/UserMenu'
 import { useApp } from '../context/useApp'
 import { formatVND } from '../context/appUtils'
 
@@ -48,6 +50,7 @@ const NAV_ITEMS = [
   { to: '/payment-management', icon: CreditCard, label: 'Quản Lý Thanh Toán' },
   { to: '/revenue', icon: TrendingUp, label: 'Báo Cáo Doanh Thu' },
   { to: '/customers', icon: Users, label: 'Quản Lý Khách Hàng' },
+  { to: '/account-management', icon: UserCog, label: 'Quản Lý Tài Khoản' },
 ]
 
 export default function FieldManagement() {
@@ -200,16 +203,7 @@ export default function FieldManagement() {
               {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-indigo-600" />}
             </button>
 
-            {/* Profile */}
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
-              <div className="w-9 h-9 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-sm shadow">
-                AD
-              </div>
-              <div className="hidden lg:block text-left">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white leading-none">Quản trị viên</p>
-                <span className="text-xs text-slate-400">Sân bóng Cầu Giấy</span>
-              </div>
-            </div>
+            <UserMenu />
           </div>
         </header>
 

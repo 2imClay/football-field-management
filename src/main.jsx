@@ -9,6 +9,7 @@ import PaymentManagement from './pages/PaymentManagement.jsx';
 import RevenueReport from './pages/RevenueReport.jsx';
 import CustomerManagement from './pages/CustomerManagement.jsx';
 import AuthPage from './pages/AuthPage.jsx';
+import AccountManagement from './pages/AccountManagement.jsx';
 
 const router = createBrowserRouter([
   {
@@ -30,6 +31,14 @@ const router = createBrowserRouter([
   {
     path: "/customers",
     element: <CustomerManagement />,
+  },
+  {
+    path: "/account-management",
+    element: <AccountManagement />,
+  },
+  {
+    path: "/account",
+    element: <AccountManagement />,
   },
   {
     path: "/login",
