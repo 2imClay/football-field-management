@@ -11,7 +11,6 @@ import {
   Mail,
   Moon,
   Phone,
-  Search,
   ShieldCheck,
   Smartphone,
   Sun,
@@ -19,6 +18,7 @@ import {
   UserCog,
   Users,
 } from 'lucide-react'
+import GlobalCustomerSearch from '../components/GlobalCustomerSearch'
 import UserMenu from '../components/UserMenu'
 import { useApp } from '../context/useApp'
 
@@ -131,17 +131,7 @@ export default function AccountManagement() {
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 flex-1">
-            <div className="relative w-full max-w-xs hidden sm:block">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
-              </span>
-              <input
-                type="text"
-                readOnly
-                value="Quản lý tài khoản"
-                className="w-full pl-9 pr-4 py-1.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-500"
-              />
-            </div>
+            <GlobalCustomerSearch />
           </div>
 
           <div className="flex items-center gap-4">

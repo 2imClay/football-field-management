@@ -9,6 +9,7 @@ import {
   CreditCard,
   UserCog,
 } from 'lucide-react'
+import GlobalCustomerSearch from './GlobalCustomerSearch'
 import UserMenu from './UserMenu'
 import { useApp } from '../context/useApp'
 
@@ -76,7 +77,7 @@ export default function Layout() {
         {/* TOP NAVBAR */}
         <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 flex-1">
-            {/* Placeholder for page-specific search / breadcrumbs */}
+            <GlobalCustomerSearch />
           </div>
 
           <div className="flex items-center gap-4">

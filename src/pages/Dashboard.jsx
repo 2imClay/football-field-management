@@ -2,7 +2,6 @@
 import {
   Calendar,
   Clock,
-  Search,
   Trash2,
   User,
   Phone,
@@ -24,6 +23,7 @@ import {
   UserCog
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import GlobalCustomerSearch from '../components/GlobalCustomerSearch'
 import UserMenu from '../components/UserMenu'
 import { useApp } from '../context/useApp'
 
@@ -177,9 +177,6 @@ export default function Dashboard() {
   const [customerName, setCustomerName] = useState('')
   const [phone, setPhone] = useState('')
   const [deposit, setDeposit] = useState('')
-
-  // Tìm kiếm thông tin đặt sân
-  const [searchTerm, setSearchTerm] = useState('')
 
   // --- EFFECT ---
   // Tự động tắt Toast sau 3 giây
@@ -337,17 +334,6 @@ export default function Dashboard() {
     }
   }
 
-  // Lọc danh sách lịch đặt theo tìm kiếm tên hoặc số điện thoại
-  const filteredBookings = useMemo(() => {
-    if (!searchTerm.trim()) return bookings
-    const term = searchTerm.toLowerCase()
-    return bookings.filter(
-      (b) =>
-        b.customerName.toLowerCase().includes(term) ||
-        b.phone.includes(term)
-    )
-  }, [bookings, searchTerm])
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col md:flex-row font-sans antialiased selection:bg-emerald-500 selection:text-white transition-colors duration-300">
 
@@ -400,23 +386,7 @@ export default function Dashboard() {
         {/* TOP NAVBAR */}
         <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 flex-1">
-            <div className="relative w-full max-w-xs hidden sm:block">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
-              </span>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Tìm tên khách hàng, SĐT..."
-                className="w-full pl-9 pr-4 py-1.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-              />
-            </div>
-            {searchTerm && (
-              <span className="text-xs bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-full font-medium">
-                Đang tìm kiếm
-              </span>
-            )}
+            <GlobalCustomerSearch />
           </div>
 
           <div className="flex items-center gap-4">
@@ -777,53 +747,6 @@ export default function Dashboard() {
             </div>
 
           </div>
-
-          {/* LIST OF BOOKINGS SEARCH RESULTS (If search active) */}
-          {searchTerm && (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-md animate-in fade-in slide-in-from-bottom-2">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                <Search className="w-4 h-4 text-emerald-500" />
-                Kết quả tìm kiếm cho "{searchTerm}" ({filteredBookings.length} kết quả)
-              </h3>
-
-              {filteredBookings.length === 0 ? (
-                <p className="text-sm text-slate-400">Không tìm thấy lịch đặt nào khớp với từ khóa tìm kiếm.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredBookings.map((b) => (
-                    <div
-                      key={b.id}
-                      onClick={() => {
-                        setSelectedBookingDetail(b)
-                        setShowDetailModal(true)
-                      }}
-                      className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer hover:border-emerald-500 hover:shadow transition-all space-y-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full">
-                          {FIELDS.find(f => f.id === b.fieldId)?.name}
-                        </span>
-                        <span className="text-[11px] text-slate-400">{b.date}</span>
-                      </div>
-                      <div className="font-semibold text-slate-900 dark:text-white text-sm">{b.customerName}</div>
-                      <div className="text-xs text-slate-500 flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5" />
-                        {b.phone}
-                      </div>
-                      <div className="text-xs text-slate-500 flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {getSlotRangeStr(b.startIndex, b.endIndex)}
-                      </div>
-                      <div className="flex justify-between items-center text-xs font-bold pt-1 border-t border-slate-200/50 dark:border-slate-800/50">
-                        <span className="text-slate-400">Tổng: {formatVND(b.price)}</span>
-                        <span className="text-emerald-500">Cọc: {formatVND(b.deposit)}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
         </div>
 

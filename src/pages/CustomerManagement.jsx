@@ -1,5 +1,5 @@
 ﻿import { useMemo, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   Activity,
   CalendarCheck,
@@ -8,7 +8,6 @@ import {
   Mail,
   Moon,
   Phone,
-  Search,
   Star,
   Sun,
   TrendingUp,
@@ -16,6 +15,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import GlobalCustomerSearch from '../components/GlobalCustomerSearch'
 import UserMenu from '../components/UserMenu'
 import { useApp } from '../context/useApp'
 import { formatVND, getSlotRangeStr } from '../context/appUtils'
@@ -64,7 +64,8 @@ const getCustomerRank = (bookingCount, totalSpent) => {
 
 export default function CustomerManagement() {
   const { bookings, fields, isDarkMode, toggleDarkMode } = useApp()
-  const [searchTerm, setSearchTerm] = useState('')
+  const location = useLocation()
+  const searchTerm = new URLSearchParams(location.search).get('search') || ''
   const [rankFilter, setRankFilter] = useState('all')
   const [selectedPhone, setSelectedPhone] = useState(null)
   const [rankOverrides, setRankOverrides] = useState({})
@@ -122,8 +123,8 @@ export default function CustomerManagement() {
   }, [customers, rankFilter, searchTerm])
 
   const selectedCustomer = useMemo(() => {
-    return customers.find(customer => customer.phone === selectedPhone) || filteredCustomers[0] || null
-  }, [customers, filteredCustomers, selectedPhone])
+    return filteredCustomers.find(customer => customer.phone === selectedPhone) || filteredCustomers[0] || null
+  }, [filteredCustomers, selectedPhone])
 
   const stats = useMemo(() => {
     const totalSpent = customers.reduce((sum, customer) => sum + customer.totalSpent, 0)
@@ -181,18 +182,12 @@ export default function CustomerManagement() {
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
         <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4 flex-1">
-            <div className="relative w-full max-w-xs hidden sm:block">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
+            <GlobalCustomerSearch />
+            {searchTerm && (
+              <span className="hidden rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 sm:inline-flex">
+                Đang lọc: {searchTerm}
               </span>
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Tìm khách hàng, SĐT..."
-                className="w-full pl-9 pr-4 py-1.5 rounded-lg text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
-              />
-            </div>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
