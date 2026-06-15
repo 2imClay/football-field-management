@@ -1,97 +1,275 @@
-# Kế hoạch triển khai: Admin Dashboard Quản lý Sân Bóng Nhân Tạo
+﻿# Ke hoach trien khai Football Field Management
 
-Dưới đây là kế hoạch chi tiết để thiết kế và lập trình giao diện Dashboard quản lý đặt sân bóng nhân tạo (Sân 5 người) sử dụng ReactJS và Tailwind CSS v4.
+Tai lieu nay ghi lai toan bo ke hoach va cac quyet dinh da thong nhat trong qua trinh phat trien giao dien quan ly san bong. Muc tieu la giu project de tiep tuc mo rong, de noi Backend API sau nay, va tranh lap lai cac loi da gap nhu sai encoding tieng Viet, nav khong dong nhat, theme khong chuyen duoc, lint fail.
 
----
+## 1. Muc tieu tong quan
 
-## User Review Required
+- Xay dung giao dien admin cho he thong quan ly san bong nhan tao.
+- Cac man hinh chinh hien co:
+  - Dashboard dat san va xem lich theo khung gio.
+  - Quan Ly San Bong.
+  - Quan Ly Thanh Toan.
+- Cac man hinh da co route va giao dien:
+  - Bao Cao Doanh Thu (`/revenue`).
+  - Quan Ly Khach Hang (`/customers`).
+- Giu frontend hien tai dung mock/local state, nhung cau truc code phai de thay bang API Backend sau nay.
 
-> [!IMPORTANT]
-> **Cấu hình Tailwind CSS v4**: Trong dự án hiện tại, file `vite.config.js` chưa import plugin `@tailwindcss/vite` mặc dù đã cài đặt trong `package.json`. Tôi sẽ tiến hành cấu hình lại `vite.config.js` để Tailwind CSS v4 biên dịch chính xác các class tiện ích (utility classes).
+## 2. Ke hoach Dashboard ban dau
 
-> [!NOTE]
-> **Thư viện Icon**: Tôi đề xuất cài đặt và sử dụng `lucide-react` để hiển thị các icon hiện đại, sắc nét cho Dashboard.
+Dashboard la man hinh trung tam de quan ly dat san nhanh.
 
----
+Pham vi:
 
-## Open Questions
+- Hien thi danh sach san mac dinh.
+- Hien thi lich theo khung gio tu 06:00 den 22:00, moi block 30 phut.
+- Cho phep chon khoang gio tren cung mot san.
+- Chan dat trung neu khoang chon da co booking.
+- Hien thi modal dat san nhanh gom:
+  - Ten khach hang.
+  - So dien thoai.
+  - Tien coc.
+  - Tong tien du kien.
+- Hien thi modal chi tiet khi bam vao booking da dat.
+- Ho tro toast thong bao khi dat san, huy san, chon slot sai.
 
-> [!IMPORTANT]
-> **Giá thuê sân**: Giá thuê sân mặc định sẽ là bao nhiêu cho mỗi slot 30 phút? Tôi đề xuất 150,000 VNĐ/slot (30 phút). Chúng ta có thể cấu hình thêm giá giờ cao điểm (ví dụ từ 17:00 - 20:30 là 200,000 VNĐ/slot) để giao diện thêm phần chuyên nghiệp và thực tế. Bạn có đồng ý với đề xuất này không?
+Quy uoc gia:
 
----
+- Gio thuong: 150.000 VND / 30 phut.
+- Gio cao diem: 200.000 VND / 30 phut.
+- Gio cao diem hien tai: 17:00 den 20:30.
 
-## Proposed Changes
+## 3. Thiet ke giao dien va dieu huong
 
-### 1. Cấu hình dự án & Dependencies
+Da thong nhat sidebar ben trai phai dong nhat giua cac trang de quan ly URL de hon.
 
-#### [MODIFY] [vite.config.js](file:///c:/Users/dell/OneDrive/M%C3%A1y%20t%C3%ADnh/FFM/football-field-management/vite.config.js)
-- Import `@tailwindcss/vite` và thêm vào danh sách plugin để kích hoạt biên dịch Tailwind CSS v4.
+Nav items hien tai:
 
-#### [MODIFY] [package.json](file:///c:/Users/dell/OneDrive/M%C3%A1y%20t%C3%ADnh/FFM/football-field-management/package.json)
-- Thêm `lucide-react` vào dependencies để hỗ trợ các icon.
+- `/`: Bang Dieu Khien.
+- `/field-management`: Quan Ly San Bong.
+- `/payment-management`: Quan Ly Thanh Toan.
+- `/revenue`: Bao Cao Doanh Thu.
+- `/customers`: Quan Ly Khach Hang.
 
----
+Da lam:
 
-### 2. Thiết kế hệ thống Style & Giao diện (CSS)
+- Dashboard da doi sidebar tu link thu cong sang `NAV_ITEMS.map(...)` va `NavLink`.
+- `FieldManagement` va `PaymentManagement` da dung cung style nav voi Dashboard.
 
-#### [MODIFY] [index.css](file:///c:/Users/dell/OneDrive/M%C3%A1y%20t%C3%ADnh/FFM/football-field-management/src/index.css)
-- Thay thế toàn bộ CSS mặc định bằng `@import "tailwindcss";`.
-- Thêm cấu hình cho Google Font `Outfit` hoặc `Inter` để tăng tính hiện đại và cao cấp cho giao diện.
-- Định nghĩa các biến CSS cho light/dark mode để hỗ trợ chuyển đổi theme mượt mà.
+Can luu y:
 
-#### [DELETE] [App.css](file:///c:/Users/dell/OneDrive/M%C3%A1y%20t%C3%ADnh/FFM/football-field-management/src/App.css)
-- Xóa nội dung hoặc xóa hẳn file vì chúng ta sẽ sử dụng hoàn toàn Tailwind Utility classes.
+- `/revenue` va `/customers` da co giao dien rieng va da duoc them vao router.
+- Hai trang nay dang dung mock/context data hien co, sau nay co the thay bang API Backend.
 
----
+## 4. Xu ly tieng Viet va encoding
 
-### 3. Logic & Giao diện Dashboard (ReactJS)
+Da gap loi mojibake trong Dashboard, vi du text hien thanh `QuÃ¡ÂºÂ£n LÃƒÂ½...`.
 
-#### [MODIFY] [App.jsx](file:///c:/Users/dell/OneDrive/M%C3%A1y%20t%C3%ADnh/FFM/football-field-management/src/App.jsx)
-- **State Management**:
-  - `theme`: 'light' | 'dark'
-  - `bookings`: Danh sách các slot đã đặt (dữ liệu mock và cho phép cập nhật khi tạo mới).
-  - `selection`: `{ fieldId, startSlotIndex, endSlotIndex }` (hoặc `null`) để quản lý khoảng giờ đang chọn.
-  - `showModal`: `boolean` (quản lý hiển thị modal đặt sân nhanh).
-  - `bookingForm`: `{ customerName, phone, deposit }` (dữ liệu nhập từ modal).
-- **Mock Data**:
-  - Danh sách 5 sân: Sân 5A, Sân 5B, Sân 5C, Sân 5D, Sân 5E.
-  - Danh sách slot giờ: 32 slot 30-phút từ 06:00 đến 22:00 (ví dụ: Slot 0 là 06:00-06:30, Slot 31 là 21:30-22:00).
-  - Một số booking mẫu (đã đặt - màu đỏ, không cho chọn đè).
-- **Layout giao diện (Dashboard)**:
-  - **Sidebar**: Sidebar bên trái chứa menu quản lý chuyên nghiệp.
-  - **Main Dashboard Panel**:
-    - **Header**: Thanh tiêu đề chứa nút chuyển đổi theme (Sáng/Tối) và thông tin tài khoản admin.
-    - **Stats Cards**: 4 thẻ thống kê trực quan (Tổng số sân, Lượt đặt hôm nay, Tỷ lệ lấp đầy %, Doanh thu tạm tính).
-    - **Grid Controller**: Thanh bộ lọc (Chọn ngày, Lọc loại sân, Nút reset chọn slot).
-    - **Booking Grid (Bảng lịch biểu)**:
-      - Cột đầu tiên (Danh sách sân) sử dụng `sticky left-0 z-20` để ghim cố định.
-      - Hàng header thời gian (06:00 - 22:00) sử dụng `sticky top-0 z-30` để ghim cố định khi cuộn dọc.
-      - Sử dụng CSS grid/flex kết hợp `overflow-x-auto` để đảm bảo bảng cuộn ngang mượt mà.
-  - **Quick Booking Modal**:
-    - Pop-up modal mờ ảo với hiệu ứng kính (glassmorphism/backdrop-blur) sang trọng.
-    - Hiển thị thông tin tóm tắt: Tên sân, Khoảng giờ đã chọn, Tổng số phút.
-    - Tự động tính giá dự kiến: `số slot * 150.000 VNĐ` (kèm logic tính giá giờ cao điểm nếu được phê duyệt).
-    - Các trường input: Tên khách hàng, Số điện thoại, Số tiền đặt cọc.
-    - Nút Lưu (lưu vào state `bookings` để hiển thị tức thời trên Grid) và nút Hủy.
-  - **Detail View Tooltip/Modal**:
-    - Khi click vào một ô đã đặt (màu đỏ), hiển thị tooltip/modal nhỏ cho biết chi tiết đặt sân (Tên khách hàng, SĐT, Khoảng giờ, Đặt cọc).
+Huong xu ly:
 
----
+- File JSX/MD can duoc luu UTF-8.
+- Khi thay text tieng Viet, khong dung cach ghi file co the lam sai encoding.
+- Neu thay mojibake, can chuyen nguoc ve UTF-8 dung cach va kiem tra lai UI.
 
-## Verification Plan
+Da lam:
 
-### Automated Tests
-- Kiểm tra tính đúng đắn của code JSX/React bằng cách kiểm tra build:
-  ```powershell
-  npm run build
-  ```
+- Dashboard da duoc sua lai tieng Viet dung.
+- `FieldManagement`, `PaymentManagement`, `Layout`, `AppContext` can tiep tuc duoc kiem tra encoding moi khi co sua text.
 
-### Manual Verification
-- Chạy ứng dụng locally (`npm run dev`) và sử dụng subagent trình duyệt để kiểm tra:
-  - **Hiển thị Grid**: Cuộn dọc/ngang xem header và cột sân có sticky đúng như yêu cầu không.
-  - **Logic chọn slot**: Click slot đầu, click slot cuối. Kiểm tra xem các slot ở giữa có tự động chuyển màu cam (Selecting) không.
-  - **Chặn đè**: Click chọn một vùng chứa slot màu đỏ (Đã đặt) và xác minh xem hệ thống có hiển thị cảnh báo/chặn không cho chọn không.
-  - **Mở Modal**: Sau khi chọn xong, kiểm tra xem modal hiển thị đúng thông tin sân, giờ, số phút và tính tiền tự động không.
-  - **Tạo booking mới**: Nhập tên + SĐT + cọc, ấn lưu và kiểm tra xem các ô đó có chuyển sang màu đỏ (Booked) và lưu vào Grid không.
-  - **Theme switcher**: Click chuyển đổi Light/Dark mode để xem giao diện có thay đổi màu sắc hài hòa không.
+## 5. Light/Dark mode
+
+Van de da gap:
+
+- Co nut bam theme nhung bam khong doi giao dien.
+- Nguyen nhan chinh: Tailwind v4 can khai bao dark variant theo class `.dark`.
+
+Da lam:
+
+- Them `@custom-variant dark (&:where(.dark, .dark *));` vao `src/index.css`.
+- Dung `AppContext` de quan ly `isDarkMode` va `toggleDarkMode`.
+- Luu theme vao `localStorage`.
+- Khi load app, uu tien theme da luu; neu chua co thi theo `prefers-color-scheme`.
+
+Ke hoach tiep theo:
+
+- Tat ca nut theme trong cac trang phai dung chung `useApp()`.
+- Khong tao state theme rieng trong tung page.
+
+## 6. Quyet dinh ve du lieu Dashboard va Backend sau nay
+
+Nguoi dung da thong nhat:
+
+- Chua can gom du lieu Dashboard vao `AppContext` luc nay.
+- Sau nay se lam Backend API, nen neu co sua thi chi sua theo huong de dua API vao de hon.
+
+Huong giu code de de noi API:
+
+- Tranh tron logic API truc tiep vao component UI.
+- Khi bat dau Backend, nen tao layer rieng:
+  - `src/services/fieldService.js`
+  - `src/services/bookingService.js`
+  - `src/services/paymentService.js`
+- Dashboard sau nay co the thay local state bang data tu service/API ma khong can doi qua nhieu UI.
+- Cac helper format gio, tien, tinh slot nen de rieng trong utility file.
+
+## 7. Lint va cau truc code
+
+Van de da review:
+
+- `AppContext.jsx` export lan helper, hook va component lam rule `react-refresh/only-export-components` bao loi.
+- Co import thua trong `App.jsx`, `Layout.jsx`, `Dashboard.jsx`.
+- Co mot so class Tailwind khong ton tai:
+  - `dark:hover:bg-slate-850`
+  - `hover:bg-slate-150`
+  - `hover:bg-slate-350`
+- Co mot so ky tu whitespace la trong text tieng Viet.
+
+Pham vi da duoc chap nhan sua:
+
+- Sua phan Fast Refresh/lint trong `AppContext`.
+- Sua class Tailwind sai.
+- Don import thua.
+- Khong xu ly viec dong bo data Dashboard voi context luc nay.
+- Da trien khai giao dien `/revenue` va `/customers` o buoc sau.
+
+Huong sua da/nen thuc hien:
+
+- Tao `src/context/appUtils.js` cho helper:
+  - `formatVND`
+  - `getSlotRangeStr`
+  - `getSlotStartTimeStr`
+  - `getSlotEndTimeStr`
+  - `isPeakHour`
+  - `getSlotPrice`
+- Tao `src/context/appContext.js` de chua `AppContext`.
+- Tao `src/context/useApp.js` de chua hook `useApp`.
+- Giu `src/context/AppContext.jsx` chi export component `AppProvider`.
+- Cap nhat cac file import helper tu `appUtils` va hook tu `useApp`.
+
+Trang thai gan nhat:
+
+- `npm run lint` da chay pass sau khi tach context/hook/helper va don import.
+
+## 8. Ke hoach cac man hinh hien co
+
+### Dashboard
+
+Muc tieu hien tai:
+
+- Giu local mock data rieng theo yeu cau.
+- Giu nav dong nhat voi cac trang quan ly.
+- Dam bao light/dark mode dung chung context.
+- Giu tieng Viet dung UTF-8.
+- Sua cac class Tailwind sai.
+
+Muc tieu sau khi co Backend:
+
+- Lay fields/bookings tu API.
+- Tao booking qua API.
+- Huy booking qua API.
+- Dong bo booking voi trang Payment Management qua API thay vi state frontend.
+
+### Field Management
+
+Muc tieu hien tai:
+
+- Quan ly danh sach san trong mock/context.
+- Them, sua, xoa san.
+- Loc theo trang thai.
+- Hien gia gio thuong/gio vang.
+
+Muc tieu sau khi co Backend:
+
+- Lay danh sach san tu API.
+- Tao/sua/xoa san qua API.
+- Neu san co booking thi Backend quyet dinh co cho xoa hay khong.
+
+### Payment Management
+
+Muc tieu hien tai:
+
+- Hien danh sach booking va trang thai thanh toan.
+- Loc theo trang thai, ngay, san.
+- Sap xep theo gio.
+- Danh dau da thanh toan.
+
+Muc tieu sau khi co Backend:
+
+- Lay danh sach booking/payment tu API.
+- Cap nhat trang thai thanh toan qua API.
+- Co the tach payment status thanh entity rieng neu Backend can.
+
+## 9. Routes revenue va customers
+
+### Bao Cao Doanh Thu (`/revenue`)
+
+Da trien khai giao dien `src/pages/RevenueReport.jsx`.
+
+Da lam:
+
+- Them route `/revenue` vao `src/main.jsx`.
+- Dung data `bookings` va `fields` tu `AppContext`.
+- Them bo loc theo trang thai thanh toan: tat ca, da thanh toan, da coc, chua thanh toan.
+- Them 4 the thong ke: tong doanh thu, da thu, con phai thu, ty le lap day.
+- Them bieu do duong SVG cho xu huong doanh thu theo ngay.
+- Them bieu do thanh cho doanh thu theo san.
+- Them bang chi tiet doanh thu de doi soat tung booking.
+
+Ghi chu ky thuat:
+
+- Chua cai them thu vien chart, bieu do duoc ve bang SVG/CSS noi bo de giu project nhe.
+- Sau nay khi co Backend, trang nay co the lay data tu API booking/payment/report thay vi doc truc tiep tu context.
+
+### Quan Ly Khach Hang (`/customers`)
+
+Da trien khai giao dien `src/pages/CustomerManagement.jsx`.
+
+Da lam:
+
+- Them route `/customers` vao `src/main.jsx`.
+- Gom khach hang theo so dien thoai tu danh sach booking.
+- Them tim kiem theo ten hoac SDT.
+- Them bo loc phan hang: tat ca, VIP, than thiet, moi.
+- Them 4 the thong ke: tong khach hang, tong gia tri, khach VIP, ty le quay lai.
+- Them bang danh sach khach hang sap xep theo tong chi tieu.
+- Them panel chi tiet khach hang gom thong tin lien he, tong dat, so don da tra du, tong chi tieu va lich su dat gan day.
+
+Ghi chu ky thuat:
+
+- Chua co entity customer rieng, UI hien tai suy ra customer tu booking.
+- Khi co Backend, nen tao endpoint customer rieng de bo sung email, ghi chu, lich su va nhom khach hang.
+
+## 10. Verification plan
+
+Moi lan sua code nen chay:
+
+```powershell
+npm run lint
+```
+
+```powershell
+node .\node_modules\vite\bin\vite.js build
+```
+
+Ghi chu:
+
+- `npm run build` co the bi loi quyen trong moi truong OneDrive/sandbox.
+- Neu `npm run build` loi do quyen truy cap path, co the goi Vite truc tiep bang lenh `node .\node_modules\vite\bin\vite.js build`.
+
+Can test thu cong:
+
+- Bam nut Light/Dark o tung trang.
+- Chuyen nav giua Dashboard, Field Management, Payment Management.
+- Tao booking tren Dashboard.
+- Mo chi tiet booking va huy booking.
+- Them/sua/xoa san o Field Management.
+- Loc va cap nhat thanh toan o Payment Management.
+- Kiem tra tieng Viet tren UI khong bi mojibake.
+
+## 11. Nguyen tac code tiep theo
+
+- Khong ghi file bang cach lam hong UTF-8.
+- Khong sua dong bo data Dashboard vao context cho den khi chuan bi API.
+- Khi them API, tao service layer rieng truoc khi gan vao UI.
+- Dung `NavLink` cho menu co URL.
+- Dung helper chung cho format tien/gio.
+- Sau moi dot sua nen dam bao `lint` va `build` pass.

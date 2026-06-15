@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+﻿import { useState, useEffect, useMemo } from 'react'
 import { AppContext } from './appContext'
 
 // --- CẤU HÌNH HỆ THỐNG ---

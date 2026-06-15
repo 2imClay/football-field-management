@@ -6,6 +6,8 @@ import Dashboard from './pages/Dashboard.jsx';
 import FieldManagement from './pages/FieldManagement.jsx';
 import { AppProvider } from './context/AppContext.jsx';
 import PaymentManagement from './pages/PaymentManagement.jsx';
+import RevenueReport from './pages/RevenueReport.jsx';
+import CustomerManagement from './pages/CustomerManagement.jsx';
 
 const router = createBrowserRouter([
   {
@@ -19,6 +21,14 @@ const router = createBrowserRouter([
   {
     path: "/payment-management",
     element: <PaymentManagement />,
+  },
+  {
+    path: "/revenue",
+    element: <RevenueReport />,
+  },
+  {
+    path: "/customers",
+    element: <CustomerManagement />,
   },
 ]);
 
